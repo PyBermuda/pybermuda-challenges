@@ -41,6 +41,8 @@ Bonus challenges
 - How could you animate your results? (hint: using Pygame or Matplotlib)
 """
 
+from collections import deque
+
 
 class City:
     def __init__(self, grid):
@@ -62,7 +64,27 @@ def simulate_zombie_outbreak(city, days):
         city: City object with the initial grid setup
         days: Number of days to simulate the outbreak
     """
-    # Your code here
+    q = deque()
+    directions = [[0, 1], [0, -1], [1, 0], [-1, 0]]
+    for r in range(city.rows):
+        for c in range(city.cols):
+            if city.grid[r][c] == "Z":
+                q.append((r, c))
+
+    for _ in range(days):
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in directions:
+                row, col = r + dr, c + dc
+                if (
+                    min(row, col) < 0
+                    or row >= city.rows
+                    or col >= city.cols
+                    or city.grid[r + dr][c + dc] != "H"
+                ):
+                    continue
+                city.grid[r + dr][c + dc] = "Z"
+                q.append((r + dr, c + dc))
 
     return city.grid
 
